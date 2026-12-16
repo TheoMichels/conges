@@ -43,15 +43,16 @@ test.describe("Design System & Glassmorphism — Lot 2", () => {
 
     const remainingKpi = page.locator('[data-testid="kpi-remaining"]');
     await expect(remainingKpi).toBeVisible();
-    await expect(remainingKpi).toContainText("Solde restant");
+    await expect(remainingKpi).toContainText("Restant");
 
     const takenKpi = page.locator('[data-testid="kpi-taken"]');
     await expect(takenKpi).toBeVisible();
-    await expect(takenKpi).toContainText("Congés pris");
+    await expect(takenKpi).toContainText("Pris");
 
     const totalKpi = page.locator('[data-testid="kpi-total"]');
     await expect(totalKpi).toBeVisible();
-    await expect(totalKpi).toContainText("Droits totaux");
+    await expect(totalKpi).toContainText("Total congés");
+    await expect(page.getByTestId("leave-donut")).toBeVisible();
 
     // Ensure no uncaught browser console errors occurred
     expect(errors, "Expected no browser console errors on desktop").toEqual([]);
@@ -103,14 +104,10 @@ test.describe("Design System & Glassmorphism — Lot 2", () => {
     const kpiCards = page.locator('[data-testid="kpi-cards"]');
     await expect(kpiCards).toBeVisible();
 
-    // 2b. Verify Mobile Dashboard and absence of pie chart / progress ring SVG
-    const mobileDashboard = page.locator('[data-testid="mobile-dashboard"]');
-    await expect(mobileDashboard).toBeVisible();
-    const progressCircle = page.locator('[data-testid="mobile-dashboard"] svg circle');
-    await expect(progressCircle).toHaveCount(0);
-
-    const mobileTotals = page.locator('[data-testid="mobile-dashboard-totals"]');
-    await expect(mobileTotals).toHaveCount(0);
+    // 2b. Single recap section: donut + figures, no separate mobile dashboard
+    await expect(page.getByTestId("leave-donut")).toBeVisible();
+    await expect(page.getByTestId("kpi-remaining")).toBeVisible();
+    await expect(page.locator('[data-testid="mobile-dashboard"]')).toHaveCount(0);
 
     // 3. Verify no horizontal overflow at 375px
     const hasHorizontalOverflow = await page.evaluate(() => {

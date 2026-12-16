@@ -24,11 +24,9 @@ import { CompanyScreen } from "./src/components/CompanyScreen";
 import { LegacyRecovery } from "./src/components/LegacyRecovery";
 import { getLegacyQuarantine, migrateLegacyStorage } from "./src/storage/legacyQuarantine";
 import { Account, registerMember } from "./src/storage/memberRepository";
-import { KpiCards } from "./src/components/KpiCards";
+import { LeaveSummary } from "./src/components/LeaveSummary";
 import { Sidebar } from "./src/components/Sidebar";
-import { SummaryFields } from "./src/components/SummaryFields";
 import { LeaveEntries } from "./src/components/LeaveEntries";
-import { MobileDashboard } from "./src/components/MobileDashboard";
 import { YearSelectorMobile } from "./src/components/YearSelectorMobile";
 import { Button } from "./src/components/ui/Button";
 import { Icon } from "./src/components/ui/Icon";
@@ -41,7 +39,6 @@ import {
   calculatePlanBudget,
   findPreviousYearPlan,
 } from "./src/utils/yearPlanUtils";
-import { monthlyDays, plannedDays } from "./src/utils/leaveStats";
 
 const SIDEBAR_WIDTH = 240;
 
@@ -80,7 +77,6 @@ function MainApp() {
     addYear,
     renameYear,
     removeYear,
-    updatePlan,
     addEntry,
     updateEntry,
     removeEntry,
@@ -134,11 +130,6 @@ function MainApp() {
 
   const selectedPlan = plans.find((p) => p.id === selectedId);
 
-  const handleUpdate = (patch: Parameters<typeof updatePlan>[1]) => {
-    if (!selectedPlan) return;
-    runAction(() => updatePlan(selectedPlan.id, patch));
-  };
-
   const handleAddEntry = (draft: Parameters<typeof addEntry>[1]) => {
     if (!selectedPlan) return;
     runAction(() => addEntry(selectedPlan.id, draft));
@@ -163,8 +154,6 @@ function MainApp() {
   const totalPlanned = selectedPlan ? calculatePlanTaken(selectedPlan) : 0;
   const remaining = selectedPlan ? calculatePlanRemaining(selectedPlan) : 0;
   const totalEntitlement = selectedPlan ? calculatePlanBudget(selectedPlan) : 0;
-  const upcoming = selectedPlan ? plannedDays(selectedPlan.entries, selectedPlan.year) : 0;
-  const isCurrentYear = selectedPlan?.year === String(new Date().getFullYear());
 
   const addButton = (
     <Button
@@ -267,49 +256,18 @@ function MainApp() {
                   )}
 
                   <View style={[styles.overview, isMobile && styles.overviewMobile]}>
-                    <View style={!isMobile && styles.overviewMain}>
-                      <KpiCards
-                        remaining={remaining}
-                        taken={totalPlanned}
-                        total={totalEntitlement}
-                        upcoming={upcoming}
-                        months={monthlyDays(selectedPlan.entries, selectedPlan.year)}
-                        currentMonth={isCurrentYear ? new Date().getMonth() : undefined}
-                      />
-                    </View>
-                    {isMobile ? (
-                      <MobileDashboard
-                        readOnly={!isLocalMode}
-                        year={selectedPlan.year}
-                        initialLeave={selectedPlan.initialLeave}
-                        carriedOver={selectedPlan.carriedOver}
-                        csupp={selectedPlan.csupp}
-                        holidayIsManual={selectedPlan.holidayOverride !== null}
-                        publicHolidays={calculatePlanHolidays(selectedPlan)}
-                        total={totalEntitlement}
-                        previousYear={previousPlan?.year}
-                        onChangeInitialLeave={(value) => handleUpdate({ initialLeave: value })}
-                        onChangeCarriedOver={(value) => handleUpdate({ carriedOver: value })}
-                        onChangeCsupp={(value) => handleUpdate({ csupp: value })}
-                      />
-                    ) : (
-                      <View style={styles.overviewSide}>
-                        <SummaryFields
-                          readOnly={!isLocalMode}
-                          year={selectedPlan.year}
-                          initialLeave={selectedPlan.initialLeave}
-                          carriedOver={selectedPlan.carriedOver}
-                          csupp={selectedPlan.csupp}
-                          holidayIsManual={selectedPlan.holidayOverride !== null}
-                          publicHolidays={calculatePlanHolidays(selectedPlan)}
-                          total={totalEntitlement}
-                          previousYear={previousPlan?.year}
-                          onChangeInitialLeave={(value) => handleUpdate({ initialLeave: value })}
-                          onChangeCarriedOver={(value) => handleUpdate({ carriedOver: value })}
-                          onChangeCsupp={(value) => handleUpdate({ csupp: value })}
-                        />
-                      </View>
-                    )}
+                    <LeaveSummary
+                      year={selectedPlan.year}
+                      initialLeave={selectedPlan.initialLeave}
+                      carriedOver={selectedPlan.carriedOver}
+                      csupp={selectedPlan.csupp}
+                      holidayIsManual={selectedPlan.holidayOverride !== null}
+                      publicHolidays={calculatePlanHolidays(selectedPlan)}
+                      total={totalEntitlement}
+                      taken={totalPlanned}
+                      remaining={remaining}
+                      previousYear={previousPlan?.year}
+                    />
                   </View>
 
                   <View onLayout={(event) => { listY.current = event.nativeEvent.layout.y; }}>
@@ -456,10 +414,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   subtitle: { fontFamily: fonts.base, fontSize: 14, color: colors.textSecondary, marginTop: 4 },
-  overview: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 20, marginBottom: 20 },
-  overviewMobile: { flexDirection: "column", alignItems: "stretch", gap: 12, marginBottom: 12 },
-  overviewMain: { flexGrow: 1.35, flexBasis: 420, minWidth: 0 },
-  overviewSide: { flexGrow: 1, flexBasis: 320, minWidth: 0 },
+  overview: { marginBottom: 20 },
+  overviewMobile: { marginBottom: 12 },
   empty: { fontFamily: fonts.base, textAlign: "center", color: colors.textPrimary, fontSize: 16, fontWeight: "600" },
   emptyHint: { fontFamily: fonts.base, textAlign: "center", color: colors.textSecondary, fontSize: 14, maxWidth: 360 },
   errorText: { fontFamily: fonts.base, textAlign: "center", color: colors.danger, fontSize: 16, fontWeight: "600" },
