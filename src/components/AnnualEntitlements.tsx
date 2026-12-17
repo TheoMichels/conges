@@ -117,7 +117,7 @@ export function AnnualEntitlements({ demo, query }: Props) {
   const [retryTarget, setRetryTarget] = useState<"catalog" | "rows" | null>(null);
   const [notice, setNotice] = useState("");
   const loadCatalog = useCallback(async () => {
-    try { setError(""); const result = await listAdminYears(); setCatalog(result); if (!selectedYear.current) { const next = result.find(item => item.has_active)?.year || ""; selectedYear.current = next; setYear(next); } }
+    try { setError(""); const result = await listAdminYears(); setCatalog(result); if (!selectedYear.current) { const current = String(new Date().getFullYear()); const next = result.find(item => item.year === current)?.year || result.find(item => item.has_active)?.year || ""; selectedYear.current = next; setYear(next); } }
     catch (e) { setRetryTarget("catalog"); setError(e instanceof Error ? e.message : "Impossible de charger les années."); }
   }, []);
   const loadRows = useCallback(async (preserveRows = false) => {
