@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const rootDir = process.cwd();
-const stateDir = path.join(rootDir, ".agents", "state", "test-builds");
+const stateDir = path.join(rootDir, ".playwright-builds");
 
 fs.mkdirSync(stateDir, { recursive: true });
 

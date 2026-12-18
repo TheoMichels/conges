@@ -13,6 +13,8 @@ module.exports = [
       ".expo/**",
       "node_modules/**",
       ".agents/**",
+      "[Cc]laude[ _-][Oo]utput*/**",
+      ".playwright-builds/**",
       "coverage/**",
       "test-results/**",
       "playwright-report/**",

@@ -44,8 +44,10 @@ yarn-error.*
 # IDE / agents
 .claude/
 
-# Artefacts d'agents (rapports, captures, logs)
-.agents/state/
+# Artefacts d’outils et de tests
+.agents/
+[Cc]laude[ _-][Oo]utput*
+.playwright-builds/
 test-results/
 playwright-report/
 migration-plan
