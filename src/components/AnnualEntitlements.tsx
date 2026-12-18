@@ -39,7 +39,7 @@ function EntitlementRow({ row, year, wide, first, onSaved }: { row: AnnualEntitl
     initial: show(row.initial_leave),
     carried: show(row.carried_over ?? row.suggested_carry),
     csupp: show(row.csupp),
-    holiday: row.holiday_override === null ? "" : show(row.holiday_override),
+    holiday: show(row.public_holidays ?? row.automatic_holidays),
   };
   const [initial, setInitial] = useState(initialValues.initial);
   const [carried, setCarried] = useState(initialValues.carried);
@@ -47,12 +47,14 @@ function EntitlementRow({ row, year, wide, first, onSaved }: { row: AnnualEntitl
   const [holiday, setHoliday] = useState(initialValues.holiday);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const autoCarried = show(row.suggested_carry);
+  const autoHoliday = show(row.automatic_holidays);
   const dirty = initial !== initialValues.initial || carried !== initialValues.carried || csupp !== initialValues.csupp || holiday !== initialValues.holiday;
   const save = async (activate: boolean) => {
-    if ([initial, carried, csupp].some(value => !/^-?\d+(?:[.,]\d{1,2})?$/.test(value.trim())) || (holiday !== "" && !/^\d+(?:[.,]\d{1,2})?$/.test(holiday.trim()))) { setError("Saisissez des montants valides avec au plus deux décimales."); return; }
+    if ([initial, carried, csupp].some(value => !/^-?\d+(?:[.,]\d{1,2})?$/.test(value.trim())) || !/^\d+(?:[.,]\d{1,2})?$/.test(holiday.trim())) { setError("Saisissez des montants valides avec au plus deux décimales."); return; }
     try {
       setBusy(true); setError("");
-      await saveAnnualEntitlement(row.user_id, year, parse(initial), parse(carried), parse(csupp), holiday === "" ? null : parse(holiday), activate);
+      await saveAnnualEntitlement(row.user_id, year, parse(initial), parse(carried), parse(csupp), parse(holiday), activate);
       await onSaved(activate && !row.year_active ? "Année activée et droits enregistrés." : "Droits enregistrés.");
     } catch (e) { setError(e instanceof Error ? e.message : "Impossible d’enregistrer les droits."); }
     finally { setBusy(false); }
@@ -84,14 +86,21 @@ function EntitlementRow({ row, year, wide, first, onSaved }: { row: AnnualEntitl
       {error ? <Text testID={`annual-row-error-${row.user_id}`} style={[styles.rowError, wide && styles.rowErrorWide]}>{error}</Text> : null}
       <View testID={`annual-fields-${row.user_id}`} style={[styles.fields, wide && styles.fieldsWide]}>
         {field("initial", "Solde initial", <AmountInput wide={wide} testID={`annual-initial-${row.user_id}`} label={`Solde initial de ${row.display_name}`} value={initial} onChange={setInitial} />)}
-        {field("carried", `Reportés${row.plan_id ? "" : " (proposition)"}`, <AmountInput wide={wide} testID={`annual-carried-${row.user_id}`} label={`Reportés de ${row.display_name}`} value={carried} onChange={setCarried} />)}
-        {field("csupp", "CSupp", <AmountInput wide={wide} testID={`annual-csupp-${row.user_id}`} label={`CSupp de ${row.display_name}`} value={csupp} onChange={setCsupp} />)}
-        {field("holiday", `Fériés ${holiday === "" ? `auto (${show(row.automatic_holidays)})` : "manuel"}`, (
+        {field("carried", `Reportés${carried === autoCarried ? " · auto" : " · manuel"}`, (
           <View style={styles.holidayWrap}>
             <View style={styles.holidayInput}>
-              <AmountInput wide={wide} muted={holiday === ""} testID={`annual-holiday-${row.user_id}`} label={`Fériés de ${row.display_name}`} value={holiday} onChange={setHoliday} placeholder={show(row.automatic_holidays)} />
+              <AmountInput wide={wide} muted={carried === autoCarried} testID={`annual-carried-${row.user_id}`} label={`Reportés de ${row.display_name}`} value={carried} onChange={setCarried} />
             </View>
-            <Button testID={`annual-auto-${row.user_id}`} size="sm" variant="ghost" icon="reset" accessibilityLabel={`Fériés automatiques pour ${row.display_name}`} onPress={() => setHoliday("")} disabled={holiday === ""} />
+            <Button testID={`annual-carried-auto-${row.user_id}`} size="sm" variant="ghost" icon="reset" accessibilityLabel={`Recalculer les reportés de ${row.display_name}`} tooltip={`Remet la valeur calculée automatiquement : le solde restant de ${Number(year) - 1} de cette personne (${autoCarried} j). N’est appliqué qu’à l’enregistrement.`} onPress={() => setCarried(autoCarried)} />
+          </View>
+        ))}
+        {field("csupp", "CSupp", <AmountInput wide={wide} testID={`annual-csupp-${row.user_id}`} label={`CSupp de ${row.display_name}`} value={csupp} onChange={setCsupp} />)}
+        {field("holiday", `Fériés${holiday === autoHoliday ? " · auto" : " · manuel"}`, (
+          <View style={styles.holidayWrap}>
+            <View style={styles.holidayInput}>
+              <AmountInput wide={wide} muted={holiday === autoHoliday} testID={`annual-holiday-${row.user_id}`} label={`Fériés de ${row.display_name}`} value={holiday} onChange={setHoliday} />
+            </View>
+            <Button testID={`annual-auto-${row.user_id}`} size="sm" variant="ghost" icon="reset" accessibilityLabel={`Recalculer les fériés de ${row.display_name}`} tooltip={`Remet la valeur calculée automatiquement : les jours fériés compensatoires légaux du Luxembourg pour ${year} (${autoHoliday} j). N’est appliqué qu’à l’enregistrement.`} onPress={() => setHoliday(autoHoliday)} />
           </View>
         ))}
       </View>

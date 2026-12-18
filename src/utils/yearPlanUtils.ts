@@ -20,8 +20,15 @@ export function parseYearNumber(year: string): number | null {
   return Number.isFinite(num) ? num : null;
 }
 
-export function calculatePlanHolidays(plan: Pick<YearPlan, "year" | "holidayOverride">): number {
-  return plan.holidayOverride ?? countLuxembourgCompensatoryHolidays(plan.year);
+// Les fériés sont calculés une seule fois à la création de l'année, puis stockés sur le plan
+// (modifiables par l'admin) : on lit simplement la valeur stockée.
+export function calculatePlanHolidays(plan: Pick<YearPlan, "publicHolidays">): number {
+  return plan.publicHolidays;
+}
+
+// Vrai quand la valeur stockée diffère de la valeur calculée par défaut pour l'année.
+export function hasCustomHolidays(plan: Pick<YearPlan, "year" | "publicHolidays">): boolean {
+  return plan.publicHolidays !== countLuxembourgCompensatoryHolidays(plan.year);
 }
 
 export function calculatePlanBudget(plan: YearPlan): number {

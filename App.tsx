@@ -36,6 +36,7 @@ import {
   calculatePlanRemaining,
   calculatePlanTaken,
   calculatePlanHolidays,
+  hasCustomHolidays,
   calculatePlanBudget,
   findPreviousYearPlan,
 } from "./src/utils/yearPlanUtils";
@@ -261,7 +262,7 @@ function MainApp() {
                       initialLeave={selectedPlan.initialLeave}
                       carriedOver={selectedPlan.carriedOver}
                       csupp={selectedPlan.csupp}
-                      holidayIsManual={selectedPlan.holidayOverride !== null}
+                      holidayIsManual={hasCustomHolidays(selectedPlan)}
                       publicHolidays={calculatePlanHolidays(selectedPlan)}
                       total={totalEntitlement}
                       taken={totalPlanned}

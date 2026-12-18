@@ -54,7 +54,7 @@ Toutes les lectures et écritures sont contrôlées par les schémas Zod défini
   - `initialLeave`: quota de base en jours (`number`)
   - `carriedOver`: reliquat reporté de l'année précédente (`number`)
   - `csupp`: congés supplémentaires / ancienneté (`number`)
-  - `publicHolidays`: jours fériés compensatoires légaux (`number`)
+  - `publicHolidays`: jours fériés compensatoires, calculés à la création de l'année puis stockés (`number`) ; modifiables par l'admin en mode connecté
   - `entries`: tableau de `LeaveEntry`
 
 Si des données invalides ou corrompues sont rencontrées, un repli propre est déclenché sans crash de l'interface utilisateur.

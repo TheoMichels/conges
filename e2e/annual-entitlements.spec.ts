@@ -8,7 +8,7 @@ test("activation par l’admin et consultation après rechargement", async ({ pa
   let activated = false;
   let failActivatedCatalog = true;
   let saved = false;
-  let override: number | null = null;
+  let holidays = 2;
   let initial = 26;
   let carried = 2;
   let releaseEntry!: () => void;
@@ -37,17 +37,17 @@ test("activation par l’admin et consultation après rechargement", async ({ pa
         else body = saved ? [{ year: "2024", has_active: activated }] : [];
       }
       if (url.includes("/rpc/admin_years")) body = [
-        { user_id: memberId, email: "member@example.com", display_name: "Alex Member", active: true, plan_id: saved ? "annual-plan" : null, year_active: saved ? activated : null, initial_leave: saved ? initial : null, carried_over: saved ? carried : null, csupp: saved ? 1 : null, holiday_override: override, automatic_holidays: 2, taken: entries.length ? 1.5 : 0, remaining: saved ? initial + carried + 1 + (override ?? 2) - (entries.length ? 1.5 : 0) : null, suggested_carry: 2 },
-        { user_id: otherMemberId, email: "robin@example.com", display_name: "Robin Example", active: true, plan_id: "robin-plan", year_active: true, initial_leave: 0, carried_over: 0, csupp: 0, holiday_override: null, automatic_holidays: 2, taken: 0, remaining: -1, suggested_carry: 1 },
+        { user_id: memberId, email: "member@example.com", display_name: "Alex Member", active: true, plan_id: saved ? "annual-plan" : null, year_active: saved ? activated : null, initial_leave: saved ? initial : null, carried_over: saved ? carried : null, csupp: saved ? 1 : null, public_holidays: saved ? holidays : null, automatic_holidays: 2, taken: entries.length ? 1.5 : 0, remaining: saved ? initial + carried + 1 + holidays - (entries.length ? 1.5 : 0) : null, suggested_carry: 2 },
+        { user_id: otherMemberId, email: "robin@example.com", display_name: "Robin Example", active: true, plan_id: "robin-plan", year_active: true, initial_leave: 0, carried_over: 0, csupp: 0, public_holidays: 0, automatic_holidays: 2, taken: 0, remaining: -1, suggested_carry: 1 },
       ];
-      if (url.includes("/rpc/admin_save_year")) { const data = route.request().postDataJSON() as { activate: boolean; holiday: number | null; initial: number; carried: number }; saved = true; activated = data.activate; override = data.holiday; initial = data.initial; carried = data.carried; }
+      if (url.includes("/rpc/admin_save_year")) { const data = route.request().postDataJSON() as { activate: boolean; holiday: number; initial: number; carried: number }; saved = true; activated = data.activate; holidays = data.holiday; initial = data.initial; carried = data.carried; }
       if (url.includes("/leave_entries")) {
         if (route.request().method() === "POST") { markEntryStarted(); await entryGate; entries = route.request().postDataJSON() as typeof entries; }
         if (route.request().method() === "GET") body = entries.map(entry => ({ id: entry.id }));
         else body = [];
       }
       if (url.includes("/year_plans") && route.request().method() !== "GET") planWrites++;
-      if (url.includes("/year_plans")) body = !admin && activated ? [{ id: "annual-plan", user_id: memberId, year: "2024", initial_leave: initial, carried_over: carried, csupp: 1, holiday_override: override, public_holidays: 2, created_at: "2024-01-01T00:00:00Z", updated_at: "2024-01-01T00:00:00Z", leave_entries: entries }] : [];
+      if (url.includes("/year_plans")) body = !admin && activated ? [{ id: "annual-plan", user_id: memberId, year: "2024", initial_leave: initial, carried_over: carried, csupp: 1, public_holidays: holidays, created_at: "2024-01-01T00:00:00Z", updated_at: "2024-01-01T00:00:00Z", leave_entries: entries }] : [];
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
     });
   };
@@ -171,7 +171,13 @@ test("activation par l’admin et consultation après rechargement", async ({ pa
   await expect(row).toContainText("27,5");
   await page.reload();
   await expect(page.getByTestId("kpi-remaining")).toContainText("27,5");
+  await admin.getByTestId(`annual-auto-${memberId}`).hover();
+  await expect(admin.getByTestId(`annual-auto-${memberId}-tooltip`)).toContainText("calculée automatiquement");
   await admin.getByTestId(`annual-auto-${memberId}`).click();
+  await expect(admin.getByTestId(`annual-holiday-${memberId}`)).toHaveValue("2");
+  await admin.getByTestId(`annual-carried-${memberId}`).fill("9");
+  await admin.getByTestId(`annual-carried-auto-${memberId}`).click();
+  await expect(admin.getByTestId(`annual-carried-${memberId}`)).toHaveValue("2");
   await admin.getByTestId(`annual-save-${memberId}`).click();
   await expect(row).toContainText("29,5");
   await page.reload();
@@ -210,7 +216,7 @@ test("une sauvegarde tardive ne remplace pas les droits de l’année sélection
     if (url.includes("/rpc/admin_years")) {
       const { target_year } = route.request().postDataJSON() as { target_year: string };
       if (target_year === "2024" && failYearLoad) { failYearLoad = false; await route.fulfill({ status: 200, contentType: "application/json", body: "{}" }); return; }
-      body = [{ user_id: memberId, email: "member@example.com", display_name: "member", active: true, plan_id: `plan-${target_year}`, year_active: true, initial_leave: target_year === "2024" ? 24 : 40, carried_over: 0, csupp: 0, holiday_override: null, automatic_holidays: 2, taken: 0, remaining: target_year === "2024" ? 26 : 42, suggested_carry: 0 }];
+      body = [{ user_id: memberId, email: "member@example.com", display_name: "member", active: true, plan_id: `plan-${target_year}`, year_active: true, initial_leave: target_year === "2024" ? 24 : 40, carried_over: 0, csupp: 0, public_holidays: 2, automatic_holidays: 2, taken: 0, remaining: target_year === "2024" ? 26 : 42, suggested_carry: 0 }];
     }
     if (url.includes("/rpc/admin_save_year")) {
       const { target_year } = route.request().postDataJSON() as { target_year: string };

@@ -17,7 +17,6 @@ export interface Database {
           initial_leave: number;
           carried_over: number;
           csupp: number;
-          holiday_override: number | null;
           public_holidays: number;
           created_at: string;
           updated_at: string;
@@ -29,7 +28,6 @@ export interface Database {
           initial_leave?: number;
           carried_over?: number;
           csupp?: number;
-          holiday_override?: number | null;
           public_holidays?: number;
           created_at?: string;
           updated_at?: string;
@@ -41,7 +39,6 @@ export interface Database {
           initial_leave?: number;
           carried_over?: number;
           csupp?: number;
-          holiday_override?: number | null;
           public_holidays?: number;
           created_at?: string;
           updated_at?: string;
@@ -163,7 +160,7 @@ export interface Database {
       admin_set_team_member: { Args: { target: string; member: string; assigned: boolean }; Returns: undefined };
       recover_monthly_leave: { Args: { p_plan_id: string; p_snapshot: Json; p_replacements: Json }; Returns: boolean };
       admin_year_catalog: { Args: Record<string, never>; Returns: { year: string; has_active: boolean }[] };
-      admin_years: { Args: { target_year: string }; Returns: { user_id: string; email: string; display_name: string; active: boolean; plan_id: string | null; year_active: boolean | null; initial_leave: number | null; carried_over: number | null; csupp: number | null; holiday_override: number | null; automatic_holidays: number; taken: number; remaining: number | null; suggested_carry: number }[] };
+      admin_years: { Args: { target_year: string }; Returns: { user_id: string; email: string; display_name: string; active: boolean; plan_id: string | null; year_active: boolean | null; initial_leave: number | null; carried_over: number | null; csupp: number | null; public_holidays: number | null; automatic_holidays: number; taken: number; remaining: number | null; suggested_carry: number }[] };
       admin_save_year: { Args: { target: string; target_year: string; initial: number; carried: number; supplementary: number; holiday: number | null; activate: boolean }; Returns: undefined };
       register_member: { Args: Record<string, never>; Returns: { active: boolean; is_admin: boolean; display_name: string }[] };
       set_display_name: { Args: { value: string }; Returns: undefined };

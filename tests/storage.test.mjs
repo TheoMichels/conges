@@ -243,9 +243,10 @@ describe("F02 local migration", () => {
       entries: [{ id: "e", kind: "month", month: 0, days: 2, label: "Été", createdAt: 1 }] };
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([old, { ...old, id: "full", workPercentage: 100 }, { ...old, id: "rounding", year: "2023", workPercentage: 14.5 }]));
     const first = await yearPlanRepository.list();
-    assert.equal(first[0].holidayOverride, 2.4);
-    assert.equal(first[1].holidayOverride, null);
-    assert.equal(first[2].holidayOverride, 0.14);
+    assert.equal(first[0].publicHolidays, 2.4);
+    assert.equal(first[1].publicHolidays, 3);
+    assert.equal(first[2].publicHolidays, 0.14);
+    assert.equal("holidayOverride" in first[0], false);
     assert.equal(first[0].carriedOver, 2.45);
     assert.equal(first[0].entries[0].kind, "dates");
     assert.equal(first[0].entries[0].label, "Été");
@@ -260,7 +261,7 @@ describe("F02 local migration", () => {
 describe("F02 cloud representation", () => {
   it("reads and writes the preserved manual credit across reload", async () => {
     const remote = { id: "cloud", user_id: "u", year: "2022", created_at: new Date(1).toISOString(), initial_leave: 26,
-      carried_over: 2, csupp: 1, public_holidays: 3, holiday_override: "2.40", leave_entries: [] };
+      carried_over: 2, csupp: 1, public_holidays: "2.40", leave_entries: [] };
     let saved;
     setTestSupabase({ async rpc() { return { data: [{ active: true, is_admin: false, display_name: "membre" }], error: null }; }, from(table) {
       const query = { select() { return query; }, eq() { return query; }, order: async () => ({ data: [remote], error: null }),
@@ -271,10 +272,11 @@ describe("F02 cloud representation", () => {
     } });
     try {
       const first = (await syncService.pullFromCloud("u"))[0];
-      assert.equal(first.holidayOverride, 2.4);
+      assert.equal(first.publicHolidays, 2.4);
       await syncService.upsertCloudPlan(first, "u");
-      assert.equal(saved.holiday_override, 2.4);
-      assert.equal((await syncService.pullFromCloud("u"))[0].holidayOverride, 2.4);
+      assert.equal(saved.public_holidays, 2.4);
+      assert.equal("holiday_override" in saved, false);
+      assert.equal((await syncService.pullFromCloud("u"))[0].publicHolidays, 2.4);
     } finally { setTestSupabase(null); }
   });
 });
@@ -452,11 +454,11 @@ describe("Lot 3 — Repository & Migration (AC-03)", () => {
   it("AC-03: preserves a legitimate zero-balance empty plan", async () => {
     const emptyPlan = {
       id: "empty-plan", year: "2026", createdAt: 1,
-      initialLeave: 0, carriedOver: 0, csupp: 0, publicHolidays: 0, workPercentage: 100, entries: [],
+      initialLeave: 0, carriedOver: 0, csupp: 0, publicHolidays: 0, entries: [],
     };
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([emptyPlan]));
 
-    assert.deepEqual(await loadFromLocalStorage(), [{ ...emptyPlan, workPercentage: undefined, holidayOverride: null }].map(({ workPercentage, ...plan }) => plan));
+    assert.deepEqual(await loadFromLocalStorage(), [emptyPlan]);
   });
 
   it("migrates automatically from @holidays_year_plans_v1 to @holy_year_plans_v1 and removes the old key", async () => {

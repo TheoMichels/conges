@@ -71,10 +71,12 @@ const {
 } = await import("../src/utils/luxembourgHolidays.ts");
 
 describe("F02 compensatory holidays", () => {
-  it("uses the automatic count or a preserved manual amount", async () => {
-    const { calculatePlanHolidays } = await import("../src/utils/yearPlanUtils.ts");
-    assert.equal(calculatePlanHolidays({ year: "2022", holidayOverride: null }), 3);
-    assert.equal(calculatePlanHolidays({ year: "2022", holidayOverride: 2.4 }), 2.4);
+  it("reads the stored amount (automatic at creation, editable by the admin)", async () => {
+    const { calculatePlanHolidays, hasCustomHolidays } = await import("../src/utils/yearPlanUtils.ts");
+    assert.equal(calculatePlanHolidays({ year: "2022", publicHolidays: 3 }), 3);
+    assert.equal(calculatePlanHolidays({ year: "2022", publicHolidays: 2.4 }), 2.4);
+    assert.equal(hasCustomHolidays({ year: "2022", publicHolidays: 3 }), false);
+    assert.equal(hasCustomHolidays({ year: "2022", publicHolidays: 2.4 }), true);
   });
 });
 
@@ -293,7 +295,7 @@ describe("leaveDays utils & leave calculations", () => {
         initialLeave: 26,
         carriedOver: 2,
         csupp: 1,
-        publicHolidays: 0,
+        publicHolidays: compensatory,
         entries: [
           {
             id: "e1",

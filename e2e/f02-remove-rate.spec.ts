@@ -25,7 +25,7 @@ for (const width of [375, 1440]) {
       await page.getByPlaceholder("AAAA").fill("2023");
       await page.getByPlaceholder("AAAA").press("Enter");
     }
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("@holy_year_plans_v1")!).find((p: { year: string }) => p.year === "2023")?.holidayOverride)).toBeNull();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("@holy_year_plans_v1")!).find((p: { year: string }) => p.year === "2023")?.publicHolidays)).toBe(1);
     await expect(page.getByTestId("kpi-total")).toContainText("27,4");
     await expect(page.getByRole("textbox", { name: "Taux d’activité annuel (%)" })).toHaveCount(0);
   });

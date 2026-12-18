@@ -163,7 +163,7 @@ register(loaderUrl, import.meta.url, { data: { tsPath } });
 const { setTestSupabase } = await import("virtual:supabase-client");
 const { syncService } = await import("../src/services/syncService.ts");
 const exception = { id:"old", kind:"month", label:"Exception", month:1, days:1.2, createdAt:0 };
-const plan = { id:"p", year:"2026", createdAt:0, initialLeave:26, carriedOver:0, csupp:0, publicHolidays:0, holidayOverride:null, entries:[exception] };
+const plan = { id:"p", year:"2026", createdAt:0, initialLeave:26, carriedOver:0, csupp:0, publicHolidays:0, entries:[exception] };
 function client(remote) {
   const calls = [];
   return { calls, from(table) {

@@ -27,7 +27,6 @@ function makePlan(year: string, carriedOver = 0): YearPlan {
     initialLeave: 0,
     carriedOver,
     csupp: 0,
-    holidayOverride: null,
     publicHolidays: countLuxembourgCompensatoryHolidays(year),
     entries: [],
   };

@@ -30,7 +30,6 @@ interface DbYearPlan {
   initial_leave: number;
   carried_over: number;
   csupp: number;
-  holiday_override?: number | string | null;
   public_holidays: number;
   created_at: string;
   updated_at: string;
@@ -68,7 +67,6 @@ function mapDbPlanToYearPlan(row: DbYearPlan): YearPlan {
     initialLeave: Number(row.initial_leave ?? 0),
     carriedOver: Number(row.carried_over ?? 0),
     csupp: Number(row.csupp ?? 0),
-    holidayOverride: row.holiday_override == null ? null : Number(row.holiday_override),
     publicHolidays: Number(row.public_holidays ?? 0),
     entries,
   };
@@ -210,7 +208,6 @@ export async function upsertCloudPlan(plan: YearPlan, userId?: string): Promise<
     initial_leave: plan.initialLeave,
     carried_over: plan.carriedOver,
     csupp: plan.csupp,
-    holiday_override: plan.holidayOverride,
     public_holidays: plan.publicHolidays,
     created_at: planIso,
     updated_at: nowIso,
@@ -247,8 +244,7 @@ export async function upsertCloudPlan(plan: YearPlan, userId?: string): Promise<
           initial_leave: plan.initialLeave,
           carried_over: plan.carriedOver,
           csupp: plan.csupp,
-          holiday_override: plan.holidayOverride,
-          public_holidays: plan.publicHolidays,
+                public_holidays: plan.publicHolidays,
           updated_at: nowIso,
         })
         .eq("id", canonicalPlanId)

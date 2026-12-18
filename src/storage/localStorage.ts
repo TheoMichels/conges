@@ -13,7 +13,7 @@ export const LEGACY_STORAGE_KEY = "@holidays_year_plans_v1";
 export const LEGACY_CONGES_KEY = "conges:yearPlans";
 
 // Format historique d'un plan avant l'introduction des entrées de congés
-export type StoredPlan = Partial<YearPlan> & { months?: number[]; workPercentage?: number };
+export type StoredPlan = Partial<YearPlan> & { months?: number[]; workPercentage?: number; holidayOverride?: number | null };
 
 export function legacyMonthEntries(months: number[] | undefined): LeaveEntry[] {
   if (!months) return [];
@@ -42,7 +42,10 @@ export function normalize(raw: StoredPlan): YearPlan {
   const auto = countLuxembourgCompensatoryHolidays(year);
   const rate = workPercentageSchema.catch(100).parse(raw.workPercentage);
   const previous = Math.round((auto * rate / 100) * 100) / 100;
-  const holidayOverride = raw.holidayOverride !== undefined ? raw.holidayOverride : previous !== auto ? previous : null;
+  // Anciens formats : les fériés affichés étaient `holidayOverride ?? auto` (ou le prorata du taux d'activité).
+  // On fige cette valeur dans `publicHolidays`, qui est désormais la seule valeur stockée.
+  const legacyHolidays = raw.holidayOverride !== undefined ? raw.holidayOverride ?? auto : raw.workPercentage !== undefined ? previous : undefined;
+  const publicHolidays = legacyHolidays ?? (typeof raw.publicHolidays === "number" ? raw.publicHolidays : auto);
 
   return {
     id: String(raw.id ?? `plan-${raw.year ?? Date.now()}`),
@@ -51,8 +54,7 @@ export function normalize(raw: StoredPlan): YearPlan {
     initialLeave: typeof raw.initialLeave === "number" ? raw.initialLeave : 0,
     carriedOver: typeof raw.carriedOver === "number" ? raw.carriedOver : 0,
     csupp: typeof raw.csupp === "number" ? raw.csupp : 0,
-    holidayOverride,
-    publicHolidays: typeof raw.publicHolidays === "number" ? raw.publicHolidays : 0,
+    publicHolidays,
     entries: recoverMonthlyEntries(year, rawEntries as LeaveEntry[]),
   };
 }
