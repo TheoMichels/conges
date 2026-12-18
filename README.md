@@ -1,6 +1,6 @@
 # Holy
 
-Holy est une application de gestion des congés. On y saisit des journées ou demi-journées, on suit son solde annuel et, en mode connecté, on consulte le calendrier de son équipe. L’administration gère les années, les droits et les équipes.
+Holy est une application de gestion des congés. On y saisit des journées ou demi-journées, on suit son solde annuel et on consulte le calendrier de son équipe. L’administration gère les années, les droits et les équipes.
 
 ## Stack
 
